@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Sobre o Smashed Potatoes{% endblock %}
+
+{% block content %}
+<div class="container fade-in">
+    <div class="form-container" style="max-width: 1000px; margin-top: 1rem;">
+        
+        <h1 style="text-align: center; border-bottom: none; font-size: 3.5rem;">Sobre o Smashed Potatoes</h1>
+        
+        <p style="text-align: center; font-size: 1.2rem; margin-top: -1rem; margin-bottom: 2rem; color: var(--creme);">
+            Um projeto Full-Stack de avaliação de filmes e séries, da concepção ao deploy.
+        </p>
+
+        <hr style="margin: 2rem 0; border: none; border-top: 2px solid var(--fundo-claro);">
+
+        <h2>Funcionalidades Implementadas</h2>
+        <p>Este projeto vai além de um simples CRUD. Ele implementa um ecossistema completo de interação de usuários, inspirado em plataformas de avaliação modernas.</p>
+
+        <h3 style="margin-top: 2rem;">Sistema de Autenticação e Usuários</h3>
+        <ul>
+            <li>Registro de novos usuários com senhas criptografadas (usando <strong>Flask-Bcrypt</strong>).</li>
+            <li>Sistema completo de Login e Logout com gerenciamento de sessão (usando <strong>Flask-Login</strong>).</li>
+            <li>Menu de usuário em "Dropdown", que agrupa os links de perfil e limpa a barra de navegação.</li>
+            <li>Página "Meu Perfil" onde o usuário pode alterar seu nome, e-mail e senha com segurança.</li>
+        </ul>
+
+        <h3 style="margin-top: 2rem;">Painel de Administração (Seguro)</h3>
+        <ul>
+            <li>Rota <code>/admin</code> protegida que apenas usuários com a flag <code>admin</code> podem acessar.</li>
+            <li>Gerenciamento total (CRUD) de todos os <strong>Filmes</strong> no banco de dados.</li>
+            <li>Gerenciamento total (CRUD) de todas as <strong>Séries</strong>.</li>
+            <li>Gerenciamento total (CRUD) de todos os <strong>Usuários</strong>, incluindo a habilidade de promover/rebaixar outros administradores.</li>
+            <li>Sistema de "Fila de Tickets" para gerenciar <strong>Recomendações</strong> enviadas por usuários.</li>
+            <li>Sistema de "Fila de Tickets" para gerenciar <strong>Solicitações de Reset de Senha</strong>.</li>
+        </ul>
+
+        <h3 style="margin-top: 2rem;">Interação Avançada do Usuário</h3>
+        <ul>
+            <li><strong>Sistema de Avaliação:</strong> Usuários podem dar uma nota de 0 a 100. O site calcula a média e exibe um gráfico de distribuição de notas.</li>
+            <li><strong>Lista de Favoritos (★):</strong> Usuários podem marcar filmes e séries como "favoritos" e vê-los em uma página pessoal.</li>
+            <li><strong>Lista "Assistir Depois" (✓):</strong> Uma segunda lista pessoal para salvar itens para mais tarde.</li>
+            <li><strong>Sistema de Comentários Aninhados (Nível 3):</strong> A funcionalidade mais complexa do projeto. Usuários podem postar comentários e <strong>responder</strong> a outros comentários, criando *threads* de discussão com aninhamento.</li>
+        </ul>
+
+        <h3 style="margin-top: 2rem;">Navegação e Descoberta</h3>
+        <ul>
+            <li>Barra de Pesquisa global no cabeçalho que busca por nome, descrição ou categoria.</li>
+            <li>Filtros de categoria dinâmicos nas páginas de listagem.</li>
+            <li>Carrossel "Em Destaque" na Home com os 5 itens (filmes e séries) com as <strong>melhores avaliações</strong>.</li>
+            <li>Listas "Populares" na Home com os 6 melhores filmes e 6 melhores séries, ordenados por nota.</li>
+        </ul>
+        
+        <h3 style="margin-top: 2rem;">Fluxo de Segurança (Sem E-mail)</h3>
+        <ul>
+            <li>Sistema de "Esqueci minha senha" baseado em tickets, onde o usuário preenche uma justificativa.</li>
+            <li>Admin aprova a solicitação e gera uma senha temporária segura.</li>
+            <li>Usuário consulta o status da sua solicitação em uma página pública (o "Mural de Status") para obter a nova senha.</li>
+            <li>O ticket de senha é automaticamente deletado do banco após o primeiro login bem-sucedido.</li>
+        </ul>
+
+
+        <hr style="margin: 2rem 0; border: none; border-top: 2px solid var(--fundo-claro);">
+
+        <h2>Tecnologias Utilizadas</h2>
+
+        <h3 style="margin-top: 2rem;">Backend (O Cérebro)</h3>
+        <ul>
+            <li><strong>Python 3</strong> com <strong>Flask</strong> como micro-framework web.</li>
+            <li><strong>SQLAlchemy (ORM)</strong> para mapear classes Python diretamente para o banco de dados.</li>
+            <li><strong>Microsoft SQL Server</strong> (via <code>pyodbc</code>) como o banco de dados relacional.</li>
+            <li><strong>Lógica de Banco Avançada:</strong>
+                <ul>
+                    <li>Relações Um-para-Muitos (Ex: Usuário -> Comentários).</li>
+                    <li>Relações Polimórficas (Ex: Favoritos -> pode ser um Filme OU uma Série).</li>
+                    <li>Relações Auto-Referenciais (Recursivas) (Ex: Comentários -> Respostas).</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3 style="margin-top: 2rem;">Frontend (A Aparência)</h3>
+        <ul>
+            <li><strong>HTML5 Semântico</strong> e <strong>CSS3 Moderno</strong> (Flexbox e Grid Layout).</li>
+            <li><strong>Design Responsivo</strong> que se adapta a telas de celular.</li>
+            <li><strong>Fontes Customizadas</strong> (<code>Bebas Neue</code> para títulos e <code>Lato</code> para corpo) via Google Fonts.</li>
+            <li><strong>Jinja2 Macros:</strong> Uso de macros recursivas (<code>_comment_macro.html</code>) para renderizar os comentários aninhados sem sobrecarregar o servidor.</li>
+        </ul>
+
+        <h3 style="margin-top: 2rem;">JavaScript (A Interatividade)</h3>
+        <ul>
+            <li><strong>Manipulação de DOM (Vanilla JS)</strong> para criar interações ricas no lado do cliente.</li>
+            <li>Lógica do <strong>Dropdown de Perfil</strong>.</li>
+            <li>Sistema de <strong>Contador de Caracteres</strong> (<code>maxlength</code>) com feedback visual.</li>
+            <li>Lógica de <strong>Mover o Formulário de Resposta</strong>, que injeta dinamicamente o formulário de resposta abaixo do comentário "pai" correto.</li>
+        </ul>
+
+        <hr style="margin: 2rem 0; border: none; border-top: 2px solid var(--fundo-claro);">
+
+        <h2>A Equipe</h2>
+        <p>Este projeto foi desenvolvido com dedicação por:</p>
+        <ul style="font-weight: 700; font-size: 1.1rem; line-height: 1.6;">
+            <li>Pedro Henrique de Moraes Pedroso</li>
+            <li>Gabriela Cortez Alonso</li>
+            <li>Matheus Cipullo Da Fonseca</li>
+            <li>LEONARDO MARQUES DE OLIVEIRA</li>
+            <li>MATEUS BRITO CASELLATO DE CASTRO</li>
+            <li>VINÍCIUS ALEXANDRE SPINELLI</li>
+        </ul>
+        
+    </div>
+</div>
+{% endblock %}

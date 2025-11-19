@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Adicionar Usuário{% endblock %}
+{% block content %}
+<div class="form-container fade-in">
+    <h2>Adicionar Novo Usuário</h2>
+    <form method="POST" action="{{ url_for('add_user') }}">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="nome">Nome</label>
+                <div class="input-wrapper">
+                    <input type="text" id="nome" name="nome" required maxlength="80">
+                    <span class="char-counter">0 / 80</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <div class="input-wrapper">
+                    <input type="email" id="email" name="email" required maxlength="120">
+                    <span class="char-counter">0 / 120</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="senha">Senha</label>
+                <div class="input-wrapper">
+                    <input type="password" id="senha" name="senha" required>
+                    </div>
+            </div>
+            <div class="form-group">
+                <label for="tipo_usuario">Tipo de Conta</label>
+                <select id="tipo_usuario" name="tipo_usuario">
+                    <option value="usuario">Usuário</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn">Salvar Usuário</button>
+        <a href="{{ url_for('admin_panel') }}" class="btn-secondary" style="margin-top: 1rem; text-align: center; display: block;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

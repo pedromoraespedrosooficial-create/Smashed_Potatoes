@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Meus Favoritos{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="fade-in">Meus Favoritos</h1>
+
+    <h2 class="fade-in" style="margin-top: 2rem;">Filmes Favoritos ({{ filmes|length }})</h2>
+    
+    {% if filmes %}
+        <div class="grid-container fade-in">
+            {% for filme in filmes %}
+                <div class="card">
+                    <a href="{{ url_for('detalhes_filme', id=filme.id_filme) }}">
+                        <img src="{{ filme.url_poster or 'https://via.placeholder.com/300x450.png?text=Sem+Poster' }}" alt="{{ filme.nome }}">
+                    </a>
+                    <div class="card-content">
+                        <a href="{{ url_for('detalhes_filme', id=filme.id_filme) }}">
+                            <h3>{{ filme.nome }}</h3>
+                        </a>
+                        <p><strong>Avaliação:</strong> {{ filme.avaliacao_media }} / 100</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="fade-in">Você ainda não favoritou nenhum filme. <a href="{{ url_for('filmes') }}">Veja os filmes disponíveis!</a></p>
+    {% endif %}
+
+    <hr style="margin: 3rem 0; border: none; border-top: 2px solid var(--fundo-medio);">
+
+    <h2 class="fade-in">Séries Favoritas ({{ series|length }})</h2>
+    
+    {% if series %}
+        <div class="grid-container fade-in">
+            {% for serie in series %}
+                <div class="card">
+                     <a href="{{ url_for('detalhes_serie', id=serie.id_serie) }}">
+                        <img src="{{ serie.url_poster or 'https://via.placeholder.com/300x450.png?text=Sem+Poster' }}" alt="{{ serie.nome }}">
+                     </a>
+                    <div class="card-content">
+                        <a href="{{ url_for('detalhes_serie', id=serie.id_serie) }}">
+                            <h3>{{ serie.nome }}</h3>
+                        </a>
+                        <p><strong>Avaliação:</strong> {{ serie.avaliacao_media }} / 100</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="fade-in">Você ainda não favoritou nenhuma série. <a href="{{ url_for('series') }}">Veja as séries disponíveis!</a></p>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ item.nome }} - {% if tipo == 'filme' %}Filmes{% else %}Séries{% endif %}
+{% endblock %}
+
+
+{% block content %}
+<div class="container fade-in">
+    <div class="detail-grid">
+        <div class="detail-poster">
+            <img src="{{ item.url_poster or 'https://via.placeholder.com/350x525.png?text=Sem+Poster' }}" alt="{{ item.nome }}">
+            
+            <div class="rating-breakdown">
+                <h3>Distribuição das Notas</h3>
+                <ul class="rating-breakdown-list">
+                    {% for nota, contagem in rating_breakdown %}
+                        <li>
+                            <span class="nota-label">Nota {{ nota }}</span>
+                            <span class="nota-barra" style="width: {{ (contagem / total_avaliacoes) * 100 }}%;"></span>
+                            <span class="nota-contagem">{{ contagem }} voto(s)</span>
+                        </li>
+                    {% else %}
+                        <li>Ainda não há avaliações.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="detail-info">
+            <h1>{{ item.nome }}</h1>
+            
+            {% if current_user.is_authenticated %}
+            <div class="detail-actions">
+                <form action="{{ url_for('favoritar') }}" method="POST" class="favorite-form">
+                    <input type="hidden" name="tipo" value="{{ tipo }}">
+                    {% if tipo == 'filme' %}
+                        <input type="hidden" name="id_referencia" value="{{ item.id_filme }}">
+                    {% else %}
+                        <input type="hidden" name="id_referencia" value="{{ item.id_serie }}">
+                    {% endif %}
+                    
+                    {% if is_favorited %}
+                        <button type="submit" class="btn-favorite favorited">
+                            ★ Favorito
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn-favorite">
+                            ★ Favoritar
+                        </button>
+                    {% endif %}
+                </form>
+
+                <form action="{{ url_for('toggle_watch_later') }}" method="POST" class="watch-later-form">
+                    <input type="hidden" name="tipo" value="{{ tipo }}">
+                    {% if tipo == 'filme' %}
+                        <input type="hidden" name="id_referencia" value="{{ item.id_filme }}">
+                    {% else %}
+                        <input type="hidden" name="id_referencia" value="{{ item.id_serie }}">
+                    {% endif %}
+                    
+                    {% if is_on_watch_list %}
+                        <button type="submit" class="btn-watch-later on-list">
+                            ✓ Salvo na Lista
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn-watch-later">
+                            + Assistir Depois
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+            {% endif %}
+
+
+            <div class="detail-meta">
+                <span class="meta-score" title="Avaliação Média">{{ "%.1f" | format(item.avaliacao_media) }} / 100</span>
+                <span class="meta-category">{{ item.categoria }}</span>
+            </div>
+            <p class="total-avaliacoes">
+                Baseado em <strong>{{ total_avaliacoes }}</strong> {% if total_avaliacoes == 1 %}avaliação{% else %}avaliações{% endif %} de usuários.
+            </p>
+
+
+            <p>{{ item.descricao }}</p>
+
+            {% if tipo == 'filme' %}
+                <h3>Bilheteria:</h3>
+                <p>${{ "{:,.2f}".format(item.bilheteria) if item.bilheteria else 'N/A' }}</p>
+            {% else %}
+                <h3>Onde Assistir:</h3>
+                <p>{{ item.streaming }}</p>
+            {% endif %}
+
+            
+            {% if current_user.is_authenticated %}
+            <div class="rating-box">
+                <h4>Sua Avaliação</h4>
+                <form action="{{ url_for('avaliar') }}" method="POST" class="rating-form" id="rating-form">
+                    
+                    <input type="hidden" name="tipo" value="{{ tipo }}">
+                    {% if tipo == 'filme' %}
+                        <input type="hidden" name="id_referencia" value="{{ item.id_filme }}">
+                    {% else %}
+                        <input type="hidden" name="id_referencia" value="{{ item.id_serie }}">
+                    {% endif %}
+                    
+                    <select id="rating-select-preset" class="rating-select" style="width: 180px;">
+                        {% if user_rating %}
+                            <option value="{{ user_rating.nota }}">{{ user_rating.nota }} / 100 (Sua Nota)</option>
+                        {% else %}
+                            <option value="" disabled selected>Nota Rápida</option>
+                        {% endif %}
+                        <option value="100">100 (Perfeito)</option>
+                        <option value="90">90</option>
+                        <option value="80">80</option>
+                        <option value="70">70</option>
+                        <option value="60">60</option>
+                        <option value="50">50</option>
+                        <option value="40">40</option>
+                        <option value="30">30</option>
+                        <option value="20">20</option>
+                        <option value="10">10</option>
+                        <option value="0">0 (Péssimo)</option>
+                    </select>
+
+                    <input 
+                        type="number" 
+                        name="nota" 
+                        id="rating-input-precise"
+                        class="rating-select" 
+                        style="width: 180px;"
+                        min="0" 
+                        max="100" 
+                        step="0.1" 
+                        placeholder="ou digite (ex: 95.8)"
+                        value="{{ user_rating.nota if user_rating else '' }}"
+                        required
+                    >
+
+                    <button type="submit" class="btn">Avaliar</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="rating-box">
+                <p><a href="{{ url_for('login') }}">Faça login</a> para avaliar e deixar um comentário.</p>
+            </div>
+            {% endif %}
+
+
+            <h2>Trailer</h2>
+            <div class="video-container">
+                <iframe 
+                    src="{{ item.url_trailer | replace('/watch?v=', '/embed/') }}" 
+                    title="YouTube video player" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <h2 style="margin-top: 2rem;">Recomendação</h2>
+            <div class="video-container">
+                <iframe 
+                    src="{{ item.url_recomendacao | replace('/watch?v=', '/embed/') }}" 
+                    title="YouTube video player" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+    </div>
+    <hr style="margin: 3rem 0; border: none; border-top: 2px solid var(--fundo-medio);">
+    
+    <div class="comment-section fade-in">
+        <h2>Comentários</h2>
+        
+        {% if current_user.is_authenticated %}
+        <form action="{{ url_for('add_comment') }}" method="POST" id="main-comment-form" class="comment-form form-container" style="max-width: 100%; margin-top: 1rem;">
+            <input type="hidden" name="tipo" value="{{ tipo }}">
+            {% if tipo == 'filme' %}
+                <input type="hidden" name="id_referencia" value="{{ item.id_filme }}">
+            {% else %}
+                <input type="hidden" name="id_referencia" value="{{ item.id_serie }}">
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="comentario">Deixe seu comentário</label>
+                <div class="input-wrapper">
+                    <textarea name="comentario" id="comentario" rows="4" required maxlength="400"></textarea>
+                    <span class="char-counter">0 / 400</span>
+                </div>
+            </div>
+            <button type="submit" class="btn">Enviar Comentário</button>
+        </form>
+        
+        <div id="reply-form-container" style="display: none;">
+            <form action="{{ url_for('add_comment') }}" method="POST" class="comment-form reply-form form-container">
+                <input type="hidden" name="tipo" value="{{ tipo }}">
+                {% if tipo == 'filme' %}
+                    <input type="hidden" name="id_referencia" value="{{ item.id_filme }}">
+                {% else %}
+                    <input type="hidden" name="id_referencia" value="{{ item.id_serie }}">
+                {% endif %}
+                <input type="hidden" name="parent_id" id="reply-parent-id" value="">
+                
+                <div class="form-group">
+                    <label for="reply-comentario">Deixe sua resposta</label>
+                    <div class="input-wrapper">
+                        <textarea name="comentario" id="reply-comentario" rows="3" required maxlength="400"></textarea>
+                        <span class="char-counter">0 / 400</span>
+                    </div>
+                </div>
+                <div class="reply-form-actions">
+                    <button type="submit" class="btn">Enviar Resposta</button>
+                    <button type="button" class="btn-cancel-reply btn-secondary">Cancelar</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        
+        <div class="comment-list">
+            {% from '_comment_macro.html' import render_comment with context %}
+            {% for comentario in item.comentarios.order_by(Comentario.data_comentario.desc()).all() %}
+                {{ render_comment(comentario) }}
+            {% else %}
+                <p>Seja o primeiro a comentar!</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

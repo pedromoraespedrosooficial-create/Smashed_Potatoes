@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Revisar Solicitação{% endblock %}
+
+{% block content %}
+<div class="form-container form-container-small fade-in">
+    <h2>Revisar Solicitação de Senha</h2>
+
+    <div class="request-details-box">
+        <p><strong>Usuário:</strong> {{ request.username }}</p>
+        <p><strong>ID do Usuário:</strong> {{ request.id_usuario }}</p>
+        <p><strong>Data da Solicitação:</strong> {{ request.data_solicitacao.strftime('%d/%m/%Y às %H:%M') }}</p>
+        <p><strong>Status:</strong> <span class="status-{{ request.status }}">{{ request.status | capitalize }}</span></p>
+        
+        <hr style="border-top: 1px solid var(--fundo-claro); margin: 1rem 0;">
+        
+        <p><strong>Justificativa do Usuário:</strong></p>
+        <blockquote class="justification-text">
+            {{ request.justification_text }}
+        </blockquote>
+    </div>
+
+    {% if request.status == 'pendente' %}
+        <div class="action-buttons" style="margin-top: 1.5rem; justify-content: space-between;">
+            
+            <form action="{{ url_for('admin_reject_request', request_id=request.id_request) }}" method="POST" onsubmit="return confirm('Tem certeza que quer REJEITAR esta solicitação?');">
+                <button type="submit" class="btn-danger">Rejeitar Solicitação</button>
+            </form>
+
+            <form action="{{ url_for('admin_approve_request', request_id=request.id_request) }}" method="POST" onsubmit="return confirm('Tem certeza que quer APROVAR e gerar uma nova senha?');">
+                <button type="submit" class="btn">Aprovar e Gerar Nova Senha</button>
+            </form>
+
+        </div>
+    {% else %}
+        <p style="text-align: center; font-weight: bold; margin-top: 1.5rem;">Esta solicitação já foi {{ request.status }}.</p>
+    {% endif %}
+
+    <a href="{{ url_for('admin_panel') }}" class="btn-secondary" style="margin-top: 1rem; text-align: center; display: block;">Voltar ao Painel de Admin</a>
+</div>
+{% endblock %}

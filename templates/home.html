@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Smashed Potatoes - Avaliações de Filmes e Séries{% endblock %}
+
+{% block content %}
+
+<div class="custom-banner-container fade-in">
+    <img src="{{ url_for('static', filename='img/Banner_Smashed_Potatoes.png') }}" alt="Banner Smashed Potatoes">
+</div>
+
+{% if random_item %}
+<div class="container fade-in">
+    <h2 style="margin-bottom: 1.5rem;">Trailer em Destaque</h2>
+    <div class="video-container" style="width: 80%; margin: 0 auto 2rem auto; box-shadow: 0 8px 25px var(--sombra); border-radius: 12px;">
+        <iframe 
+            src="{{ random_item.url_trailer | replace('/watch?v=', '/embed/') }}" 
+            title="YouTube video player" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+        </iframe>
+    </div>
+</div>
+{% endif %}
+<div class="container">
+    <h2 class="fade-in" style="border-bottom: none; margin-bottom: 1.5rem;"> Em Destaque (Melhores Avaliações)</h2>
+    
+    <div class="card-carousel fade-in">
+        <div class="carousel-track">
+            
+            {% for item in (filmes + series)|sort(attribute='avaliacao_media', reverse=True) %}
+                {% set item_type = 'filme' if item.bilheteria is defined else 'serie' %}
+                {% set id_referencia = item.id_filme if item_type == 'filme' else item.id_serie %}
+                {% set url = url_for('detalhes_filme', id=id_referencia) if item_type == 'filme' else url_for('detalhes_serie', id=id_referencia) %}
+                
+                <a href="{{ url }}" class="carousel-card">
+                    <div class="carousel-card-rating">
+                        ★ {{ "%.1f" | format(item.avaliacao_media) }}
+                    </div>
+                    <img src="{{ item.url_poster or 'https://via.placeholder.com/300x450.png?text=Sem+Poster' }}" alt="{{ item.nome }}">
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <h2 class="fade-in">Filmes Populares</h2>
+    
+    <div class="grid-container fade-in">
+        {% for filme in filmes %}
+            <div class="card">
+                <a href="{{ url_for('detalhes_filme', id=filme.id_filme) }}">
+                    <img src="{{ filme.url_poster or 'https://via.placeholder.com/300x450.png?text=Sem+Poster' }}" alt="{{ filme.nome }}">
+                </a>
+                <div class="card-content">
+                    <a href="{{ url_for('detalhes_filme', id=filme.id_filme) }}">
+                        <h3>{{ filme.nome }}</h3>
+                    </a>
+                    <p><strong>Avaliação:</strong> {{ "%.1f" | format(filme.avaliacao_media) }} / 100</p>
+                </div>
+            </div>
+        {% else %}
+            <p>Nenhum filme cadastrado ainda.</p>
+        {% endfor %}
+    </div>
+
+    <hr style="margin: 3rem 0; border: none; border-top: 2px solid var(--fundo-medio);">
+
+    <h2 class="fade-in">Séries Populares</h2>
+    
+    <div class="grid-container fade-in">
+        {% for serie in series %}
+            <div class="card">
+                 <a href="{{ url_for('detalhes_serie', id=serie.id_serie) }}">
+                    <img src="{{ serie.url_poster or 'https://via.placeholder.com/300x450.png?text=Sem+Poster' }}" alt="{{ serie.nome }}">
+                 </a>
+                <div class="card-content">
+                    <a href="{{ url_for('detalhes_serie', id=serie.id_serie) }}">
+                        <h3>{{ serie.nome }}</h3>
+                    </a>
+                    <p><strong>Avaliação:</strong> {{ "%.1f" | format(serie.avaliacao_media) }} / 100</p>
+                </div>
+            </div>
+        {% else %}
+            <p>Nenhuma série cadastrada ainda.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

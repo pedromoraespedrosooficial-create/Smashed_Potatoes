@@ -1,0 +1,26 @@
+{% macro render_comment(comment) %}
+
+<article class="comment-thread" id="comment-thread-{{ comment.id_comentario }}">
+    
+    <div class="comment" id="comment-{{ comment.id_comentario }}">
+        <div class="comment-header">
+            <strong>{{ comment.autor.nome }}</strong>
+            <small class="comment-date">
+                {{ comment.data_comentario.strftime('%d/%m/%Y às %H:%M') }}
+            </small>
+        </div>
+        <p>{{ comment.comentario }}</p>
+        <div class="comment-actions">
+            <a href="#" class="btn-reply" data-comment-id="{{ comment.id_comentario }}">Responder</a>
+        </div>
+    </div>
+    
+    {% if comment.replies.all() %}
+        <div class="comment-replies">
+            {% for reply in comment.replies.order_by(Comentario.data_comentario.asc()).all() %}
+                {{ render_comment(reply) }}
+            {% endfor %}
+        </div>
+    {% endif %}
+</article>
+{% endmacro %}

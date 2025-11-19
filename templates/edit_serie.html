@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Editar Série{% endblock %}
+{% block content %}
+<div class="form-container fade-in">
+    <h2>Editar: {{ serie.nome }}</h2>
+    <form method="POST" action="{{ url_for('edit_serie', id=serie.id_serie) }}">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="nome">Nome</label>
+                <div class="input-wrapper">
+                    <input type="text" id="nome" name="nome" value="{{ serie.nome }}" required maxlength="100">
+                    <span class="char-counter">0 / 100</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="categoria">Categoria</label>
+                <div class="input-wrapper">
+                    <input type="text" id="categoria" name="categoria" value="{{ serie.categoria }}" required maxlength="60">
+                    <span class="char-counter">0 / 60</span>
+                </div>
+            </div>
+            <div class="form-group full-width">
+                <label for="descricao">Descrição</label>
+                <div class="input-wrapper">
+                    <textarea id="descricao" name="descricao" rows="4" required maxlength="400">{{ serie.descricao }}</textarea>
+                    <span class="char-counter">0 / 400</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="streaming">Streaming</label>
+                <div class="input-wrapper">
+                    <input type="text" id="streaming" name="streaming" value="{{ serie.streaming }}" required maxlength="60">
+                    <span class="char-counter">0 / 60</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="url_poster">URL do Poster</label>
+                <div class="input-wrapper">
+                    <input type="text" id="url_poster" name="url_poster" value="{{ serie.url_poster }}" maxlength="300">
+                    <span class="char-counter">0 / 300</span>
+                </div>
+            </div>
+            <div class="form-group full-width">
+                <label for="url_trailer">URL do Trailer</label>
+                <div class="input-wrapper">
+                    <input type="text" id="url_trailer" name="url_trailer" value="{{ serie.url_trailer }}" maxlength="300">
+                    <span class="char-counter">0 / 300</span>
+                </div>
+            </div>
+            <div class="form-group full-width">
+                <label for="url_recomendacao">URL de Recomendação</label>
+                <div class="input-wrapper">
+                    <input type="text" id="url_recomendacao" name="url_recomendacao" value="{{ serie.url_recomendacao }}" maxlength="300">
+                    <span class="char-counter">0 / 300</span>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn">Atualizar Série</button>
+        <a href="{{ url_for('admin_panel') }}" class="btn-secondary" style="margin-top: 1rem; text-align: center; display: block;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

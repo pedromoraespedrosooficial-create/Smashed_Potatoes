@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Solicitar Redefinição de Senha{% endblock %}
+
+{% block content %}
+<div class="form-container form-container-small fade-in">
+    <h2>Solicitar Redefinição de Senha</h2>
+    <p style="text-align: center; margin-top: -1rem; margin-bottom: 2rem;">
+        Preencha os campos abaixo. Um administrador irá revisar sua solicitação.
+    </p>
+    
+    <form method="POST" action="{{ url_for('request_reset') }}">
+        <div class="form-group">
+            <label for="username">Seu Nome de Usuário (Ex: Fulano)</label>
+            <div class="input-wrapper">
+                <input type="text" id="username" name="username" required maxlength="80">
+                <span class="char-counter">0 / 80</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="justification">Justificativa (Ex: "Esqueci minha senha, por favor redefina.")</label>
+            <div class="input-wrapper">
+                <textarea name="justification" id="justification" rows="4" required maxlength="400"></textarea>
+                <span class="char-counter">0 / 400</span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn">Enviar Solicitação</button>
+    </form>
+</div>
+{% endblock %}

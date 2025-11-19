@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Filmes{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="fade-in">Todos os Filmes</h1>
+
+    <div class="filter-toggle-container fade-in">
+        <button class="btn-secondary" id="filter-toggle-btn">
+            Filtros (Mostrar)
+        </button>
+    </div>
+
+    <div id="filter-menu-collapsible" class="filter-menu-hidden">
+        <div class="filter-bar">
+            <span class="filter-title">Categorias:</span>
+            <div class="filter-options">
+                <a href="{{ url_for('filmes') }}" class="btn-filter {% if not categoria_selecionada %}active{% endif %}">Todos</a>
+                {% for cat in categorias %}
+                    <a href="{{ url_for('filmes', categoria=cat) }}" class="btn-filter {% if categoria_selecionada == cat %}active{% endif %}">
+                        {{ cat }}
+                    </a>
+                {% endfor %}
+            </div>
+
+            {% if current_user.is_authenticated and current_user.tipo_usuario == 'admin' %}
+                <div class="filter-admin-action">
+                    <a href="{{ url_for('add_filme') }}" class="btn">Adicionar Filme</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="grid-container fade-in">
+        {% for filme in filmes %}
+        <div class="card">
+            <a href="{{ url_for('detalhes_filme', id=filme.id_filme) }}">
+                <img src="{{ filme.url_poster or 'https://via.placeholder.com/300x450.png?text=Sem+Poster' }}" alt="{{ filme.nome }}">
+            </a>
+            <div class="card-content">
+                <a href="{{ url_for('detalhes_filme', id=filme.id_filme) }}">
+                    <h3>{{ filme.nome }}</h3>
+                </a>
+                <p><strong>Avaliação:</strong> {{ "%.1f" | format(filme.avaliacao_media) }} / 100</p>
+            </div>
+        </div>
+        {% else %}
+            <p>Nenhum filme encontrado.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

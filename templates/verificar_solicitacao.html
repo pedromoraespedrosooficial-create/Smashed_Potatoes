@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Verificar Solicitação{% endblock %}
+
+{% block content %}
+<div class="form-container form-container-small fade-in">
+    <h2>Verificar Status da Solicitação</h2>
+    
+    <form method="POST" action="{{ url_for('verificar_solicitacao') }}">
+        <div class="form-group">
+            <label for="email">Seu Email</label>
+            <div class="input-wrapper">
+                <input type="email" id="email" name="email" required>
+            </div>
+        </div>
+        <button type="submit" class="btn">Verificar</button>
+    </form>
+
+    {% if request_info %}
+        <hr style="margin: 2rem 0; border: none; border-top: 2px solid var(--fundo-claro);">
+        
+        <div class="request-details-box">
+            <p><strong>Usuário:</strong> {{ request_info.username }}</p>
+            <p><strong>Data da Solicitação:</strong> {{ request_info.data_solicitacao.strftime('%d/%m/%Y %H:%M') }}</p>
+            
+            {% if request_info.status == 'aprovada' %}
+                <p><strong>Status:</strong> <span class="status-aprovada">Aprovada</span></p>
+                <p style="margin-top: 1rem;">Sua solicitação foi aprovada. Sua nova senha temporária é:</p>
+                
+                <div class="temp-password-box">
+                    {{ request_info.generated_temp_password }}
+                </div>
+                
+                <p style="margin-top: 1rem;">Copie esta senha e <a href="{{ url_for('login') }}">faça o login</a>. Após o login, esta senha será invalidada por segurança.</p>
+
+            {% elif request_info.status == 'pendente' %}
+                <p><strong>Status:</strong> <span class="status-pendente">Pendente</span></p>
+                <p style="margin-top: 1rem;">Sua solicitação ainda está na fila para revisão por um administrador. Por favor, tente novamente mais tarde.</p>
+            
+            {% else %}
+                <p><strong>Status:</strong> <span class="status-rejeitada">Rejeitada</span></p>
+                <p style="margin-top: 1rem;">Sua solicitação foi revisada e rejeitada. Por favor, entre em contato com o administrador.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+    
+</div>
+{% endblock %}

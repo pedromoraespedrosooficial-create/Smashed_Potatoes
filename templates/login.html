@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="form-container form-container-small fade-in">
+    <h2>Login</h2>
+    <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+            <label for="email">Email</label>
+            <div class="input-wrapper">
+                <input type="email" id="email" name="email" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="senha">Senha</label>
+            <div class="input-wrapper">
+                <input type="password" id="senha" name="senha" required>
+            </div>
+        </div>
+        
+        <p class="forgot-password-link">
+            <a href="{{ url_for('request_reset') }}">Esqueci minha senha</a>
+        </p>
+
+        <button type="submit" class="btn">Entrar</button>
+        
+        <p style="text-align: center; margin-top: 1rem; font-size: 0.9rem;">
+            <a href="{{ url_for('verificar_solicitacao') }}">Já fez uma solicitação? Verifique o status aqui.</a>
+        </p>
+
+        <p>Não tem uma conta? <a href="{{ url_for('register') }}">Registre-se aqui</a></p>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Resultados para "{{ query }}"{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="fade-in">Resultados da busca por: "{{ query }}"</h1>
+
+    <h2 class="fade-in" style="margin-top: 2rem;">Filmes Encontrados ({{ filmes|length }})</h2>
+    <div class="grid-container fade-in">
+        {% for filme in filmes %}
+            <div class="card">
+                <a href="{{ url_for('detalhes_filme', id=filme.id_filme) }}">
+                    <img src="{{ filme.url_poster or 'https://via.placeholder.com/300x450.png?text=Sem+Poster' }}" alt="{{ filme.nome }}">
+                </a>
+                <div class="card-content">
+                    <a href="{{ url_for('detalhes_filme', id=filme.id_filme) }}">
+                        <h3>{{ filme.nome }}</h3>
+                    </a>
+                    <p>{{ filme.descricao[:100] }}...</p>
+                    <p><strong>Avaliação:</strong> {{ filme.avaliacao_media }} / 100</p>
+                </div>
+            </div>
+        {% else %}
+            <p>Nenhum filme encontrado com esse termo.</p>
+        {% endfor %}
+    </div>
+
+    <hr style="margin: 3rem 0; border: none; border-top: 2px solid var(--fundo-medio);">
+
+    <h2 class="fade-in">Séries Encontradas ({{ series|length }})</h2>
+    <div class="grid-container fade-in">
+        {% for serie in series %}
+             <div class="card">
+                <a href="{{ url_for('detalhes_serie', id=serie.id_serie) }}">
+                    <img src="{{ serie.url_poster or 'https://via.placeholder.com/300x450.png?text=Sem+Poster' }}" alt="{{ serie.nome }}">
+                </a>
+                <div class="card-content">
+                    <a href="{{ url_for('detalhes_serie', id=serie.id_serie) }}">
+                        <h3>{{ serie.nome }}</h3>
+                    </a>
+                    <p>{{ serie.descricao[:100] }}...</p>
+                    <p><strong>Avaliação:</strong> {{ serie.avaliacao_media }} / 100</p>
+                </div>
+            </div>
+        {% else %}
+            <p>Nenhuma série encontrada com esse termo.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

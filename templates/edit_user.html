@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Editar Usuário{% endblock %}
+
+{% block content %}
+<div class="form-container fade-in">
+    <h2>Editar: {{ user.nome }}</h2>
+
+    <form method="POST" action="{{ url_for('edit_user', id=user.id) }}">
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="nome">Nome</label>
+                <div class="input-wrapper">
+                    <input type="text" id="nome" name="nome" value="{{ user.nome }}" required maxlength="80">
+                    <span class="char-counter">0 / 80</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <div class="input-wrapper">
+                    <input type="email" id="email" name="email" value="{{ user.email }}" required maxlength="120">
+                    <span class="char-counter">0 / 120</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="senha">Nova Senha (Manual)</label>
+                <div class="input-wrapper">
+                    <input type="password" id="senha" name="senha" placeholder="Deixe em branco para não alterar">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="tipo_usuario">Tipo de Conta</label>
+                <select id="tipo_usuario" name="tipo_usuario">
+                    <option value="usuario" {% if user.tipo_usuario == 'usuario' %}selected{% endif %}>Usuário</option>
+                    <option value="admin" {% if user.tipo_usuario == 'admin' %}selected{% endif %}>Admin</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn">Atualizar Usuário</button>
+        <a href="{{ url_for('admin_panel') }}" class="btn-secondary" style="margin-top: 1rem; text-align: center; display: block;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

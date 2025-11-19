@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Painel de Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="fade-in">Painel de Administração</h1>
+
+    <section class="admin-section fade-in">
+        <h2>Solicitações de Senha Pendentes</h2>
+        
+        {% set pending_requests = all_requests | selectattr('status', 'equalto', 'pendente') | list %}
+        
+        {% if not pending_requests %}
+            <p>Nenhuma solicitação de redefinição de senha pendente.</p>
+        {% else %}
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Usuário</th>
+                            <th>Data</th>
+                            <th>Justificativa (início)</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in pending_requests %}
+                        <tr class="pending-request-row">
+                            <td>{{ req.username }}</td>
+                            <td>{{ req.data_solicitacao.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>{{ req.justification_text[:50] }}...</td>
+                            <td>
+                                <a href="{{ url_for('admin_review_request', request_id=req.id_request) }}" class="btn">Revisar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="admin-section fade-in">
+        <h2>Recomendações dos Usuários</h2>
+        
+        {% set pending_recomendacoes = all_recomendacoes | selectattr('status', 'equalto', 'pendente') | list %}
+        
+        {% if not pending_recomendacoes %}
+            <p>Nenhuma recomendação pendente.</p>
+        {% else %}
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Usuário</th>
+                            <th>Tipo</th>
+                            <th>Título Sugerido</th>
+                            <th>Justificativa</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in pending_recomendacoes %}
+                        <tr class="pending-request-row">
+                            <td>{{ req.autor.nome }}</td>
+                            <td>{{ req.tipo | capitalize }}</td>
+                            <td>{{ req.titulo_sugerido }}</td>
+                            <td>{{ req.justificativa_texto[:50] }}...</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <form action="{{ url_for('admin_marcar_recomendacao', id=req.id_recomendacao, status='adicionado') }}" method="POST">
+                                        <button type="submit" class="btn btn-success">Adicionado</button>
+                                    </form>
+                                    <form action="{{ url_for('admin_marcar_recomendacao', id=req.id_recomendacao, status='rejeitado') }}" method="POST">
+                                        <button type="submit" class="btn-danger">Rejeitar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+
+    <section class="admin-section fade-in">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Gerenciar Usuários ({{ users|length }})</h2>
+            <a href="{{ url_for('add_user') }}" class="btn">Adicionar Usuário</a>
+        </div>
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Tipo</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id_usuario }}</td>
+                        <td>
+                            {{ user.nome }}
+                            {% if user.id_usuario in pending_request_user_ids %}
+                                <span class="pending-notification" title="Solicitação de redefinição de senha pendente.">
+                                    (!)
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.tipo_usuario }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('edit_user', id=user.id) }}" class="btn-secondary">Editar</a>
+                                {% if user.id != current_user.id %}
+                                <form action="{{ url_for('delete_user', id=user.id) }}" method="POST" onsubmit="return confirm('Tem certeza que quer excluir este usuário? Esta ação é permanente.');">
+                                    <button type="submit" class="btn-danger">Excluir</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="admin-section fade-in">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Gerenciar Filmes ({{ filmes|length }})</h2>
+            <a href="{{ url_for('add_filme') }}" class="btn">Adicionar Filme</a>
+        </div>
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Categoria</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for filme in filmes %}
+                    <tr>
+                        <td>{{ filme.id_filme }}</td>
+                        <td>{{ filme.nome }}</td>
+                        <td>{{ filme.categoria }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('edit_filme', id=filme.id_filme) }}" class="btn-secondary">Editar</a>
+                                <form action="{{ url_for('delete_filme', id=filme.id_filme) }}" method="POST" onsubmit="return confirm('Tem certeza que quer excluir este filme?');">
+                                    <button type="submit" class="btn-danger">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="admin-section fade-in">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Gerenciar Séries ({{ series|length }})</h2>
+            <a href="{{ url_for('add_serie') }}" class="btn">Adicionar Série</a>
+        </div>
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Categoria</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for serie in series %}
+                    <tr>
+                        <td>{{ serie.id_serie }}</td>
+                        <td>{{ serie.nome }}</td>
+                        <td>{{ serie.categoria }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('edit_serie', id=serie.id_serie) }}" class="btn-secondary">Editar</a>
+                                <form action="{{ url_for('delete_serie', id=serie.id_serie) }}" method="POST" onsubmit="return confirm('Tem certeza que quer excluir esta série?');">
+                                    <button type="submit" class="btn-danger">Excluir</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

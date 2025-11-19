@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sugerir um Título{% endblock %}
+
+{% block content %}
+<div class="form-container form-container-small fade-in">
+    <h2>Sugerir um Título</h2>
+    <p style="text-align: center; margin-top: -1rem; margin-bottom: 2rem;">
+        Tem um filme ou série que você ama e não está no site? Envie para nós!
+    </p>
+    
+    <form method="POST" action="{{ url_for('recomendar') }}">
+        <div class="form-group">
+            <label for="titulo_sugerido">Nome do Filme ou Série</label>
+            <div class="input-wrapper">
+                <input type="text" id="titulo_sugerido" name="titulo_sugerido" required maxlength="200">
+                <span class="char-counter">0 / 200</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo">
+                <option value="filme" selected>Filme</option>
+                <option value="serie">Série</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="justificativa_texto">Por que você recomenda? (Opcional)</label>
+            <div class="input-wrapper">
+                <textarea name="justificativa_texto" id="justificativa_texto" rows="4" maxlength="400"></textarea>
+                <span class="char-counter">0 / 400</span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn">Enviar Recomendação</button>
+    </form>
+</div>
+{% endblock %}

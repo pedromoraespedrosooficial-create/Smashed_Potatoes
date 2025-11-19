@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Meu Perfil{% endblock %}
+
+{% block content %}
+<div class="form-container form-container-small fade-in">
+    <h2>Meu Perfil</h2>
+    
+    <form method="POST" action="{{ url_for('meu_perfil') }}">
+        
+        <div class="form-group">
+            <label for="nome">Nome</label>
+            <div class="input-wrapper">
+                <input type="text" id="nome" name="nome" value="{{ current_user.nome }}" required maxlength="80">
+                <span class="char-counter">0 / 80</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <div class="input-wrapper">
+                <input type="email" id="email" name="email" value="{{ current_user.email }}" required maxlength="120">
+                <span class="char-counter">0 / 120</span>
+            </div>
+        </div>
+
+        <div class="profile-password-section">
+            <h3>Alterar Senha</h3>
+            <p style="text-align: left; font-size: 0.9rem; margin-top: -0.5rem; margin-bottom: 1rem;">
+                Deixe os campos abaixo em branco para manter sua senha atual.
+            </p>
+
+            <div class="form-group">
+                <label for="senha_atual">Senha Atual</label>
+                <div class="input-wrapper">
+                    <input type="password" id="senha_atual" name="senha_atual" placeholder="Digite sua senha ATUAL">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="nova_senha">Nova Senha</label>
+                <div class="input-wrapper">
+                    <input type="password" id="nova_senha" name="nova_senha" placeholder="Digite sua NOVA senha">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmar_senha">Confirmar Nova Senha</label>
+                <div class="input-wrapper">
+                    <input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="Confirme sua NOVA senha">
+                </div>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn">Salvar Alterações</button>
+    </form>
+</div>
+{% endblock %}
